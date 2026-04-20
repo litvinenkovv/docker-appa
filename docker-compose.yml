@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres-db
+    environment:
+      POSTGRES_DB: sqlite_demo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+    networks:
+      - appnet
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    # platform: linux/amd64
+    container_name: postgres-backend
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/sqlite_demo
+      NODE_ENV: development
+    depends_on:
+      - postgres
+    networks:
+      - appnet
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    # platform: linux/amd64
+    container_name: postgres-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - appnet
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  appnet:
+    driver: bridge
+
